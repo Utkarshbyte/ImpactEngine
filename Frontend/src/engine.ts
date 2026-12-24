@@ -156,6 +156,20 @@ export async function checkBackendHealth(apiBase = DEFAULT_API_BASE): Promise<bo
   }
 }
 
+export function normalizeGraphData(raw: GraphData): GraphData {
+  return {
+    nodes: (raw.nodes ?? []).map((n) => {
+      const maybeType = (n as GraphNode & { type?: string }).type;
+      return {
+        ...n,
+        label: n.label || n.id,
+        tier: n.tier || maybeType || 'Service',
+      };
+    }),
+    edges: raw.edges ?? [],
+  };
+}
+
 export async function loadEcommerceArchitecture(
   apiBase = DEFAULT_API_BASE
 ): Promise<{ graph: GraphData; via: 'backend' | 'local' }> {
@@ -164,7 +178,7 @@ export async function loadEcommerceArchitecture(
     if (res.ok) {
       const json = await res.json();
       if (json?.graph_data?.nodes?.length) {
-        return { graph: json.graph_data as GraphData, via: 'backend' };
+        return { graph: normalizeGraphData(json.graph_data as GraphData), via: 'backend' };
       }
     }
   } catch {
@@ -209,7 +223,7 @@ export async function ingestGithubRepository(
     if (res.ok) {
       const json = await res.json();
       if (json?.graph_data?.nodes?.length) {
-        return { graph: json.graph_data as GraphData, source: parsed.normalized, via: 'backend' };
+        return { graph: normalizeGraphData(json.graph_data as GraphData), source: parsed.normalized, via: 'backend' };
       }
     }
   } catch {
@@ -444,7 +458,7 @@ export function computeSpofRisks(graph: GraphData, limit = 3): SpofRisk[] {
       const sim = simulateGraphCascade(graph, node.id, 'down', []);
       return {
         id: node.id,
-        label: node.label,
+        label: node.label || node.id,
         blastCount: sim.blast_radius_count,
         brokenCount: sim.broken_count,
         pct: Math.round((sim.blast_radius_count / total) * 100),

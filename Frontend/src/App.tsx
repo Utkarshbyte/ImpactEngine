@@ -366,7 +366,8 @@ function TopologyCanvas({
             const visualState = stateMap[node.id] || 'normal';
             const colors = palette[visualState];
             const isSelected = selectedNodeId === node.id;
-            const displayLabel = node.label.length > 18 ? `${node.label.slice(0, 17)}…` : node.label;
+            const rawLabel = node.label || node.id;
+            const displayLabel = rawLabel.length > 18 ? `${rawLabel.slice(0, 17)}…` : rawLabel;
             const pillW = Math.min(168, Math.max(78, displayLabel.length * 7.2 + 22));
 
             return (
@@ -769,7 +770,7 @@ export default function App() {
     const q = nodeSearch.trim().toLowerCase();
     if (!q) return graph.nodes;
     return graph.nodes.filter(
-      (n) => n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)
+      (n) => (n.label || n.id).toLowerCase().includes(q) || n.id.toLowerCase().includes(q)
     );
   }, [graph, nodeSearch]);
 
@@ -1237,7 +1238,7 @@ export default function App() {
                               setNodeSearch(next);
                               const match = graph.nodes.find(
                                 (n) =>
-                                  n.label.toLowerCase().includes(next.toLowerCase()) ||
+                                  (n.label || n.id).toLowerCase().includes(next.toLowerCase()) ||
                                   n.id.toLowerCase().includes(next.toLowerCase())
                               );
                               if (match) setSelectedNodeId(match.id);
