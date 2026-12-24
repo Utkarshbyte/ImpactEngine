@@ -51,6 +51,7 @@ import {
   type SimulationResult,
   type SystemCheckupReport,
 } from './engine';
+import { LandingPage } from './LandingPage';
 
 type TabId = 'overview' | 'topology' | 'simulate' | 'impact';
 type ThemeId = 'espresso' | 'carbon' | 'paper';
@@ -549,6 +550,7 @@ export default function App() {
   }, [themeId, theme.isDark]);
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [showLanding, setShowLanding] = useState(true);
   const [graph, setGraph] = useState<GraphData | null>(null);
   const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -808,6 +810,32 @@ export default function App() {
     );
   };
 
+  const handleLaunchFromLanding = useCallback(
+    (action?: 'demo' | 'source' | 'explore') => {
+      setShowLanding(false);
+      window.scrollTo(0, 0);
+      if (action === 'demo' && !graph) {
+        void handleLoadDemo();
+      } else if (action === 'source') {
+        setSourceSheetOpen(true);
+      }
+    },
+    [graph, handleLoadDemo]
+  );
+
+  if (showLanding) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LandingPage
+          theme={theme}
+          themes={Object.values(THEMES)}
+          onSelectTheme={setThemeId}
+          onLaunchApp={handleLaunchFromLanding}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -818,7 +846,8 @@ export default function App() {
         <header className="flex h-16 shrink-0 items-center justify-between gap-8 border-b border-[var(--border-hairline)] px-4 sm:px-6 lg:px-8">
           <button
             type="button"
-            onClick={() => setActiveTab('overview')}
+            onClick={() => setShowLanding(true)}
+            title="Back to landing page"
             className="flex min-h-[44px] items-center gap-2.5 whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current rounded-lg"
           >
             <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${theme.accentBorder} ${theme.accentSoft} ${theme.accentInk}`}>
