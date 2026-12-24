@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
+  ArrowUp,
   ChevronDown,
   Flame,
   FolderGit2,
@@ -102,16 +103,27 @@ export function LandingPage({
   onLaunchApp,
 }: LandingPageProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [showBackTop, setShowBackTop] = useState(false);
   const [heroFaultNode, setHeroFaultNode] = useState<string>('inventory-db');
   const [heroMode, setHeroMode] = useState<FailureType>('down');
   const [heroMitigated, setHeroMitigated] = useState<boolean>(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 18);
+      setShowBackTop(window.scrollY > 220);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handleBackToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   const heroSim = useMemo(() => {
     const mitigated = heroMitigated ? ['checkout-api'] : [];
@@ -144,8 +156,9 @@ export function LandingPage({
               : 'border border-transparent bg-transparent'
           }`}
         >
-          <a
-            href="#top"
+          <button
+            type="button"
+            onClick={handleBackToTop}
             className="flex items-center gap-2.5 justify-self-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
           >
             <span
@@ -156,7 +169,7 @@ export function LandingPage({
             <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               ImpactEngine
             </span>
-          </a>
+          </button>
 
           <nav
             aria-label="Landing navigation"
@@ -709,6 +722,18 @@ export function LandingPage({
           </div>
         </div>
       </footer>
+      {/* Floating Back-to-Top / Back Button when scrolled into sections */}
+      {showBackTop && (
+        <button
+          type="button"
+          onClick={handleBackToTop}
+          aria-label="Back to top"
+          className="fixed bottom-5 right-5 z-40 inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 px-3.5 text-xs font-medium text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:bg-[var(--bg-subtle)] active:translate-y-[1px]"
+        >
+          <ArrowUp className={`h-3.5 w-3.5 ${theme.accentInk}`} />
+          <span>Back to top</span>
+        </button>
+      )}
     </div>
   );
 }
