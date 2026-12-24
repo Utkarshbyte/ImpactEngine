@@ -86,7 +86,13 @@ export interface SystemCheckupReport {
   files: FileCheckResult[];
 }
 
-export const DEFAULT_API_BASE = 'http://127.0.0.1:8000';
+export const DEFAULT_API_BASE =
+  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_API_BASE ??
+  (typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1'
+    ? ''
+    : 'http://127.0.0.1:8000');
 
 export const ECOMMERCE_PRESET: GraphData = {
   nodes: [
@@ -136,8 +142,15 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = 2200
 
 export async function checkBackendHealth(apiBase = DEFAULT_API_BASE): Promise<boolean> {
   try {
-    const res = await fetchWithTimeout(`${apiBase}/`, { method: 'GET' }, 1800);
-    return res.ok;
+    const res = await fetchWithTimeout(`${apiBase}/api/health`, { method: 'GET' }, 1800);
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+      return true;
+    }
+    if (apiBase) {
+      const rootRes = await fetchWithTimeout(`${apiBase}/`, { method: 'GET' }, 1800);
+      return rootRes.ok;
+    }
+    return false;
   } catch {
     return false;
   }
